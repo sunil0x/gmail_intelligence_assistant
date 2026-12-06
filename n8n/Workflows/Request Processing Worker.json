@@ -1,0 +1,180 @@
+{
+  "name": "Request Processing Worker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dee362d9-71e6-41ea-8d62-a6cdc7902b40",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "66e3fedc-923b-4ce1-a86a-3c7175a0ceb2",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3d7f1036-e5f4-43d0-b0bc-1cc66cf34859",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE automation_requests\nSET\n    status = 'completed',\n    result = '{{ $json.result }}',\n    updated_at = CURRENT_TIMESTAMP\nWHERE id = {{ $('first_postgres').item.json.id }}\nRETURNING *;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "75635d72-c907-4a60-ade1-294b882c6e46",
+      "name": "Execute a SQL query2",
+      "credentials": {
+        "postgres": {
+          "id": "RZQLR52hoNsJ714Y",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/process",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    id: $json.id,\n    user: $json.username,\n    task: $json.task,\n    priority: $json.priority\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "e1e70a1a-ff31-434e-997f-cf7d0ba6e0a2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "  WITH selected_requests AS (\n    SELECT id\n    FROM automation_requests\n    WHERE status = 'queued'\n    ORDER BY created_at ASC\n    LIMIT 5\n    FOR UPDATE SKIP LOCKED\n)\nUPDATE automation_requests\nSET\n    status = 'processing',\n    updated_at = CURRENT_TIMESTAMP\nWHERE id IN (\n    SELECT id FROM selected_requests\n)\nRETURNING *;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1d216dd2-598b-4ebb-a7f7-3001c6b1d368",
+      "name": "first_postgres",
+      "credentials": {
+        "postgres": {
+          "id": "RZQLR52hoNsJ714Y",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "first_postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "first_postgres": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "00dae620-086f-4bf7-b6fa-233f8263f8df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "231918ab1718856037651412bb5ab4dfb9a7be4113b30976b0ec44dd96c2ff46"
+  },
+  "nodeGroups": [],
+  "id": "it3Wf32LD9dElnQ7",
+  "tags": []
+}
