@@ -27,7 +27,7 @@ The system reads incoming emails, understands their content using a local AI mod
 
 ## System Architecture
 
-![System Architecture](documentation/architecture/system-architecture.png)
+![System Architecture](documentation/architecture/mermaid-diagram.png)
 
 The system consists of three independent but connected automation workflows.
 
@@ -35,7 +35,7 @@ The system consists of three independent but connected automation workflows.
 
 ### 1. Gmail Intelligence Workflow
 
-![Gmail Workflow](documentation/workflows/gmail-workflow.png)
+![Gmail Workflow](documentation/workflows/gmail_intelligence_system.png)
 
 This workflow monitors incoming Gmail messages and processes them automatically.
 
@@ -53,11 +53,11 @@ This workflow monitors incoming Gmail messages and processes them automatically.
 
 **Extracted Tasks**
 
-![Extracted Tasks](documentation/screenshots/extracted-tasks.png)
+![Extracted Tasks](documentation/screenshots/task-extraction.png)
 
 ### 2. Automatic Task Reminder Workflow
 
-![Reminder Workflow](documentation/workflows/reminder-workflow.png)
+![Reminder Workflow](documentation/workflows/automatic_task_reminder_system.png)
 
 This workflow checks pending tasks according to their deadlines.
 
@@ -71,11 +71,11 @@ This workflow checks pending tasks according to their deadlines.
 
 **Reminder Example**
 
-![Task Reminders](documentation/screenshots/task-reminders.png)
+![Task Reminders](documentation/screenshots/task-reminder.png)
 
 ### 3. Telegram Task Assistant Workflow
 
-![Telegram Workflow](documentation/workflows/telegram-workflow.png)
+![Telegram Workflow](documentation/workflows/telegram_task_assistant.png)
 
 This workflow allows users to interact with their tasks through a Telegram bot.
 
